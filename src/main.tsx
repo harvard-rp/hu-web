@@ -21,6 +21,7 @@ const auth = await prepareBrowserAuth(
 
 declare const __HU_CHARACTER_LIFECYCLE__: boolean;
 declare const __HU_STAFF_REVIEWS__: boolean;
+declare const __HU_BOOSTS__: boolean;
 declare const __HU_REOPENING__: boolean;
 declare const __HU_NOTIFICATIONS__: boolean;
 const charactersEnabled = !hashRouting && __HU_CHARACTER_LIFECYCLE__;
@@ -30,6 +31,7 @@ const app = (
     notificationsEnabled={!hashRouting && __HU_NOTIFICATIONS__}
     charactersEnabled={charactersEnabled}
     staffReviewsEnabled={charactersEnabled && __HU_STAFF_REVIEWS__}
+    boostsEnabled={charactersEnabled && __HU_BOOSTS__}
     reopeningEnabled={charactersEnabled && __HU_REOPENING__}
   />
 );

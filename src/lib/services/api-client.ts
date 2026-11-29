@@ -1,3 +1,4 @@
+import { boostDetails, boostPlayers } from './boost-contract';
 import {
   reopening,
   reopeningHistory,
@@ -188,6 +189,51 @@ export function createApiClient(
   }
 
   return {
+    boosts: {
+      search: (
+        token: string,
+        signal: AbortSignal,
+        query: string,
+        after?: string,
+      ) => {
+        const params = new URLSearchParams({ q: query });
+        if (after) params.set('after', after);
+        return request(
+          'api/v1/staff/boosts?' + params,
+          boostPlayers,
+          signal,
+          token,
+        );
+      },
+      details: (
+        token: string,
+        signal: AbortSignal,
+        player: string,
+        before?: string,
+      ) =>
+        request(
+          'api/v1/staff/boosts/' +
+            z.uuid().parse(player) +
+            (before ? '?' + new URLSearchParams({ before }) : ''),
+          boostDetails,
+          signal,
+          token,
+        ),
+      confirm: (
+        token: string,
+        signal: AbortSignal,
+        player: string,
+        fields: { revision: string; confirmed: number; reason: string },
+      ) =>
+        request(
+          'api/v1/staff/boosts/' + z.uuid().parse(player),
+          boostDetails,
+          signal,
+          token,
+          'POST',
+          fields,
+        ),
+    },
     notifications: {
       list: async (
         token: string,

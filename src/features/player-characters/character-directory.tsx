@@ -29,11 +29,13 @@ export function CharacterDirectory({
   session,
   player,
   showStaff,
+  showBoosts,
   showReopeningStaff,
 }: {
   session: PlayerSession;
   player: PlayerContext;
   showStaff?: boolean;
+  showBoosts?: boolean;
   showReopeningStaff?: boolean;
 }) {
   const { controller, scope } = session;
@@ -68,6 +70,11 @@ export function CharacterDirectory({
         <Button asChild variant="outline">
           <Link to="/account/archives">Mes archives</Link>
         </Button>
+        {showBoosts && (
+          <Button asChild variant="outline">
+            <Link to="/account/boosts">Gestion des boosts</Link>
+          </Button>
+        )}
         {showReopeningStaff && (
           <Button asChild variant="outline">
             <Link to="/account/reopening">Réouverture des archives</Link>

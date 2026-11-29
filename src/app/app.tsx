@@ -40,10 +40,12 @@ const titles = new Map([
 // Resolve session state before starting an import of protected features.
 function ProtectedAccount({
   controller,
+  boostsEnabled,
   staffReviewsEnabled,
   reopeningEnabled,
 }: {
   controller: AuthController;
+  boostsEnabled: boolean;
   staffReviewsEnabled: boolean;
   reopeningEnabled: boolean;
 }) {
@@ -51,6 +53,7 @@ function ProtectedAccount({
   return state.kind === 'ready' ? (
     <PlayerCharacterRoutes
       controller={controller}
+      boostsEnabled={boostsEnabled}
       staffReviewsEnabled={staffReviewsEnabled}
       reopeningEnabled={reopeningEnabled}
     />
@@ -119,6 +122,7 @@ function RouteEffects() {
     if (route === '/account/archives') title = 'Mes archives';
     if (route === '/account/reopening') title = 'Réouverture des archives';
     if (route.startsWith('/account/reopening/')) title = 'Examen de l’archive';
+    if (route === '/account/boosts') title = 'Gestion des boosts';
     if (route === '/account/staff') title = 'Fiches à examiner';
     if (/^\/account\/staff\/characters\/[^/]+$/.test(route))
       title = 'Examen de la fiche';
@@ -145,12 +149,14 @@ function RouteEffects() {
 export function App({
   auth = noAuth,
   charactersEnabled = false,
+  boostsEnabled = false,
   staffReviewsEnabled = false,
   reopeningEnabled = false,
   notificationsEnabled = false,
 }: {
   auth?: AuthController;
   charactersEnabled?: boolean;
+  boostsEnabled?: boolean;
   staffReviewsEnabled?: boolean;
   reopeningEnabled?: boolean;
   notificationsEnabled?: boolean;
@@ -211,6 +217,7 @@ export function App({
                   charactersEnabled ? (
                     <ProtectedAccount
                       controller={auth}
+                      boostsEnabled={boostsEnabled}
                       staffReviewsEnabled={staffReviewsEnabled}
                       reopeningEnabled={reopeningEnabled}
                     />

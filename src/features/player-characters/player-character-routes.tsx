@@ -8,6 +8,8 @@ import { PersonalSpacePage } from '@/routes/personal-space-page';
 import { CharacterDirectory, CreateCharacter } from './character-directory';
 import { CharacterSheetRoute } from './character-sheet-page';
 
+const Boosts = lazy(() => import('@/features/boosts/staff-boosts'));
+
 const StaffReviewRoutes = lazy(
   () => import('@/features/staff-reviews/staff-review-routes'),
 );
@@ -18,10 +20,12 @@ const StaffReopeningRoutes = lazy(
 
 export default function PlayerCharacterRoutes({
   controller,
+  boostsEnabled,
   staffReviewsEnabled,
   reopeningEnabled,
 }: {
   controller: AuthController;
+  boostsEnabled: boolean;
   staffReviewsEnabled: boolean;
   reopeningEnabled: boolean;
 }) {
@@ -38,6 +42,7 @@ export default function PlayerCharacterRoutes({
           <CharacterDirectory
             session={session}
             player={state.player}
+            showBoosts={boostsEnabled && !!state.boostSignal}
             showStaff={staffReviewsEnabled && !!state.reviewSignal}
             showReopeningStaff={reopeningEnabled && !!state.reopenSignal}
           />
@@ -60,6 +65,20 @@ export default function PlayerCharacterRoutes({
         path="characters/:characterId/edit"
         element={<CharacterSheetRoute session={session} editing />}
       />
+      {boostsEnabled && (
+        <Route
+          path="boosts"
+          element={
+            state.boostSignal ? (
+              <Boosts session={session} grant={state.boostSignal} />
+            ) : (
+              <p role="alert" className="content-shell">
+                La capacité de gestion des boosts est requise.
+              </p>
+            )
+          }
+        />
+      )}
       <Route path="archives" element={<OwnerArchives session={session} />} />
       {reopeningEnabled && (
         <Route
