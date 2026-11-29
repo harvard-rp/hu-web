@@ -20,6 +20,11 @@ export default defineConfig(({ mode }) => ({
         loadEnv(mode, process.cwd(), 'VITE_STAFF_')
           .VITE_STAFF_REVIEWS_ENABLED === 'true',
     ),
+    __HU_BOOSTS__: JSON.stringify(
+      mode !== 'github-pages' &&
+        loadEnv(mode, process.cwd(), 'VITE_BOOST_')
+          .VITE_BOOST_MANAGEMENT_ENABLED === 'true',
+    ),
     __HU_REOPENING__: JSON.stringify(
       mode !== 'github-pages' &&
         loadEnv(mode, process.cwd(), 'VITE_CHARACTER_REOPENING_')

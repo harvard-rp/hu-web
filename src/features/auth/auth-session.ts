@@ -37,6 +37,7 @@ export type AuthState =
       reviewSignal?: AbortSignal;
       reviewRefusal?: ApiError;
       reopenSignal?: AbortSignal;
+      boostSignal?: AbortSignal;
       reopenRefusal?: ApiError;
     };
 
@@ -48,7 +49,10 @@ type Dependencies = {
   service: () => AuthService | Promise<AuthService>;
   api: Pick<ApiClient, 'me' | 'bootstrap'> &
     Partial<
-      Pick<ApiClient, 'characters' | 'staff' | 'reopen' | 'notifications'>
+      Pick<
+        ApiClient,
+        'characters' | 'staff' | 'reopen' | 'notifications' | 'boosts'
+      >
     >;
   callback: OAuthCallback;
   redirectTo: string;
@@ -82,13 +86,18 @@ export function createAuthController(
       access: undefined as AbortController | undefined,
       refusal: undefined as ApiError | undefined,
     },
+    boost: {
+      capability: 'boosts.manage',
+      access: undefined as AbortController | undefined,
+      refusal: undefined as ApiError | undefined,
+    },
     reopen: {
       capability: 'characters.reopen',
       access: undefined as AbortController | undefined,
       refusal: undefined as ApiError | undefined,
     },
   } satisfies Record<
-    'review' | 'reopen',
+    'review' | 'reopen' | 'boost',
     {
       capability: PlayerContext['capabilities'][number];
       access?: AbortController;
@@ -124,6 +133,7 @@ export function createAuthController(
       reviewSignal: grants.review.access?.signal,
       reviewRefusal: grants.review.refusal,
       reopenSignal: grants.reopen.access?.signal,
+      boostSignal: grants.boost.access?.signal,
       reopenRefusal: grants.reopen.refusal,
     });
   }
@@ -467,6 +477,26 @@ export function createAuthController(
           if (!dependencies?.api.characters) throw new ApiError('unavailable');
           return operation(dependencies.api.characters, token, signal);
         },
+        caller,
+      );
+    },
+    boostRequest<T>(
+      owner: AccountScope,
+      grant: AbortSignal,
+      operation: (
+        client: ApiClient['boosts'],
+        token: string,
+        signal: AbortSignal,
+      ) => Promise<T>,
+      caller: AbortSignal,
+    ) {
+      const client = dependencies?.api.boosts;
+      if (!client) throw new ApiError('unavailable');
+      return withCapability(
+        'boost',
+        owner,
+        grant,
+        (token, signal) => operation(client, token, signal),
         caller,
       );
     },
