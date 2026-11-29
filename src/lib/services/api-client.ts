@@ -9,6 +9,12 @@ import {
   type StaffReopeningInput,
 } from './reopening-contract';
 import { z } from 'zod';
+import {
+  notificationId,
+  notificationPage,
+  notificationReceipt,
+  unreadNotifications,
+} from './notification-contract';
 
 import { ApiError, apiErrorCodes } from './api-error';
 import {
@@ -182,6 +188,69 @@ export function createApiClient(
   }
 
   return {
+    notifications: {
+      list: async (
+        token: string,
+        signal: AbortSignal,
+        limit: number,
+        before?: string,
+      ) => {
+        if (
+          !Number.isInteger(limit) ||
+          limit < 1 ||
+          limit > 50 ||
+          (before !== undefined && !notificationId.safeParse(before).success)
+        )
+          throw new ApiError(
+            'http',
+            400,
+            undefined,
+            'INVALID_NOTIFICATION_REQUEST',
+          );
+        const query = new URLSearchParams({ limit: String(limit) });
+        if (before) query.set('before', before);
+        return request(
+          `api/v1/notifications?${query}`,
+          notificationPage,
+          signal,
+          token,
+          'GET',
+          undefined,
+          200,
+        );
+      },
+      unreadCount: (token: string, signal: AbortSignal) =>
+        request(
+          'api/v1/notifications/unread-count',
+          unreadNotifications,
+          signal,
+          token,
+          'GET',
+          undefined,
+          200,
+        ),
+      markRead: async (token: string, signal: AbortSignal, id: string) => {
+        if (!notificationId.safeParse(id).success)
+          throw new ApiError(
+            'http',
+            400,
+            undefined,
+            'INVALID_NOTIFICATION_REQUEST',
+          );
+        const result = await request(
+          `api/v1/notifications/${id}/read`,
+          notificationReceipt,
+          signal,
+          token,
+          'PATCH',
+          undefined,
+          200,
+        );
+        if (result.data.id !== id.toLowerCase())
+          throw new ApiError('response', 200, result.requestId);
+        return result;
+      },
+    },
     health: (signal?: AbortSignal) => request('health', healthSchema, signal),
     me: (token: string, signal?: AbortSignal) =>
       request('api/v1/me', playerContextSchema, signal, token),

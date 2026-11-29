@@ -5,6 +5,8 @@
 @import './demo.css';
 @import './player-characters.css';
 
+@import './notifications.css';
+
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
 @font-face {
