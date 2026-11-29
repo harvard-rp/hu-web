@@ -210,7 +210,7 @@ export function createApiClient(
         const query = new URLSearchParams({ limit: String(limit) });
         if (before) query.set('before', before);
         return request(
-          `api/v1/notifications?${query}`,
+          `api/v2/notifications?${query}`,
           notificationPage,
           signal,
           token,
@@ -221,7 +221,7 @@ export function createApiClient(
       },
       unreadCount: (token: string, signal: AbortSignal) =>
         request(
-          'api/v1/notifications/unread-count',
+          'api/v2/notifications/unread-count',
           unreadNotifications,
           signal,
           token,
@@ -238,7 +238,7 @@ export function createApiClient(
             'INVALID_NOTIFICATION_REQUEST',
           );
         const result = await request(
-          `api/v1/notifications/${id}/read`,
+          `api/v2/notifications/${id}/read`,
           notificationReceipt,
           signal,
           token,

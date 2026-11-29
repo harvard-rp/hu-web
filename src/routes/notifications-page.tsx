@@ -11,7 +11,7 @@ import {
 export function NotificationCenter() {
   const [cursors, setCursors] = useState<string[]>([]);
   const before = cursors.at(-1);
-  const { count, refreshCount, charactersEnabled } = useNotificationInbox();
+  const { count, refreshCount, destinations } = useNotificationInbox();
   const { state, retry } = useNotifications(20, before);
   const next = state.kind === 'ready' ? state.data.data.nextCursor : null;
 
@@ -43,7 +43,7 @@ export function NotificationCenter() {
           Actualiser
         </Button>
       </div>
-      {charactersEnabled && (
+      {destinations.player && (
         <p className="player-muted">
           Ces événements retracent l’historique. Ouvrez la fiche pour vérifier
           son état actuel si elle est encore accessible.

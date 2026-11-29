@@ -21,7 +21,7 @@ const createdAt = '2026-11-29T14:30:00Z';
 const readAt = '2026-11-29T16:00:00+00:00';
 const account = '/account';
 const route = account + '/notifications';
-const path = '/api/v1/notifications';
+const path = '/api/v2/notifications';
 const countPath = path + '/unread-count';
 const origin = 'https://api.example';
 const first = { userId: 'owner-a', accessToken: 'session-a' };
@@ -29,13 +29,20 @@ const second = { userId: 'owner-b', accessToken: 'session-b' };
 const rows = notificationKind.options.map((kind, index) => ({
   id: uuid(index + 10),
   kind,
+  audience: 'player' as const,
   createdAt,
   characterId: uuid(8),
   houseId: kind === 'character_approved' ? uuid(9) : null,
   readAt: index === 2 ? readAt : null,
 }));
-const list = (items = rows, nextCursor: string | null = null) =>
-  Response.json({ items, nextCursor });
+const list = (
+  items: Array<
+    Omit<(typeof rows)[number], 'audience'> & {
+      audience: 'player' | 'staff_review' | 'staff_reopen';
+    }
+  > = rows,
+  nextCursor: string | null = null,
+) => Response.json({ items, nextCursor });
 const failure = (status: number, code: string) =>
   Response.json(
     { error: { code, message: 'Raw upstream error', requestId: uuid(7) } },
@@ -48,11 +55,15 @@ function setup({
   enabled = true,
   signedIn = true,
   charactersEnabled = false,
+  staffReviewsEnabled = false,
+  reopeningEnabled = false,
 }: {
   url?: string;
   enabled?: boolean;
   signedIn?: boolean;
   charactersEnabled?: boolean;
+  staffReviewsEnabled?: boolean;
+  reopeningEnabled?: boolean;
 } = {}) {
   const calls: Call[] = [];
   let notify: Parameters<AuthService['subscribe']>[0] = () => undefined;
@@ -102,6 +113,8 @@ function setup({
             auth={auth}
             notificationsEnabled={enabled}
             charactersEnabled={charactersEnabled}
+            staffReviewsEnabled={staffReviewsEnabled}
+            reopeningEnabled={reopeningEnabled}
           />
         ),
       },
@@ -151,7 +164,7 @@ describe('notification inbox', () => {
     expect(
       f.calls.every(
         ({ path }) =>
-          path === '/api/v1/me' || path.startsWith('/api/v1/notifications'),
+          path === '/api/v1/me' || path.startsWith('/api/v2/notifications'),
       ),
     ).toBe(true);
   });
@@ -424,4 +437,27 @@ describe('notification inbox', () => {
       expect(f.calls.some((call) => call.path.startsWith(path))).toBe(false);
     },
   );
+});
+
+it('labels staff alerts and links to their separate protected destinations', async () => {
+  const { override } = setup({
+    charactersEnabled: true,
+    staffReviewsEnabled: true,
+    reopeningEnabled: true,
+  });
+  override.mockImplementation(({ path: target }) =>
+    target === path
+      ? list([
+          { ...rows[0]!, audience: 'staff_review' },
+          { ...rows[5]!, audience: 'staff_reopen' },
+        ])
+      : undefined,
+  );
+  expect(await screen.findAllByText('Alerte staff')).toHaveLength(2);
+  expect(
+    screen.getByRole('link', { name: 'Examiner la fiche' }),
+  ).toHaveAttribute('href', '/account/staff/characters/' + uuid(8));
+  expect(
+    screen.getByRole('link', { name: 'Examiner la demande' }),
+  ).toHaveAttribute('href', '/account/reopening/' + uuid(8));
 });

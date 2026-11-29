@@ -9,6 +9,19 @@ import { ApiError } from '@/lib/services/api-error';
 import type { Notification } from '@/lib/services/notification-contract';
 import { useNotificationInbox } from './notification-inbox';
 
+const staffAlert = {
+  staff_review: {
+    message: 'Une fiche attend votre examen.',
+    action: 'Examiner la fiche',
+    path: '/account/staff/characters/',
+  },
+  staff_reopen: {
+    message: 'Une demande de réouverture attend votre décision.',
+    action: 'Examiner la demande',
+    path: '/account/reopening/',
+  },
+} as const;
+
 const timestamp = new Intl.DateTimeFormat('fr-FR', {
   dateStyle: 'medium',
   timeStyle: 'short',
@@ -70,18 +83,24 @@ export function NotificationRow({
   item: Notification;
   compact?: boolean;
 }) {
-  const { reads, markRead, charactersEnabled } = useNotificationInbox();
+  const { reads, markRead, destinations } = useNotificationInbox();
+  const alert = item.audience === 'player' ? null : staffAlert[item.audience];
+  const canNavigate = destinations[item.audience];
   const label =
-    item.kind === 'character_approved' && item.houseId
+    alert?.message ??
+    (item.kind === 'character_approved' && item.houseId
       ? 'Une fiche a été validée et une House a été attribuée.'
-      : eventLabels[item.kind];
+      : eventLabels[item.kind]);
   const read = reads.get(item.id);
   const readAt = item.readAt ?? (read?.kind === 'read' ? read.at : null);
   const pending = read?.kind === 'pending';
 
   const sheetLink = (
-    <Link className="text-link" to={`/account/characters/${item.characterId}`}>
-      Consulter la fiche
+    <Link
+      className="text-link"
+      to={(alert?.path ?? '/account/characters/') + item.characterId}
+    >
+      {alert?.action ?? 'Consulter la fiche'}
     </Link>
   );
 
@@ -90,15 +109,18 @@ export function NotificationRow({
       <div className="notification-row-body">
         <p>{label}</p>
         <span className="notification-metadata">
+          {alert ? 'Alerte staff' : 'Notification personnelle'}
+        </span>
+        <span className="notification-metadata">
           <time dateTime={item.createdAt}>
             {timestamp.format(new Date(item.createdAt))}
           </time>
           <span>{readAt ? 'Lue' : 'Non lue'}</span>
         </span>
       </div>
-      {(!compact || charactersEnabled) && (
+      {(!compact || canNavigate) && (
         <div className="notification-row-actions">
-          {charactersEnabled &&
+          {canNavigate &&
             (compact ? (
               <Popover.Close asChild>{sheetLink}</Popover.Close>
             ) : (
