@@ -49,3 +49,5 @@ See [architecture](docs/ARCHITECTURE.md), [design system](docs/DESIGN_SYSTEM.md)
 The [authenticated staff review workspace](docs/STAFF_REVIEWS.md) requires both character and staff review flags and the effective `characters.review` capability. Both flags default to off and GitHub Pages forces them off.
 
 See [hybrid character sheets and reopening](docs/CHARACTER_POLICY_UI.md) for HU-009F-C and its coordinated rollout.
+
+See the [notification center](docs/NOTIFICATIONS.md) for the HU-010A.1 inbox contract and activation flag.

@@ -25,6 +25,11 @@ export default defineConfig(({ mode }) => ({
         loadEnv(mode, process.cwd(), 'VITE_CHARACTER_REOPENING_')
           .VITE_CHARACTER_REOPENING_ENABLED === 'true',
     ),
+    __HU_NOTIFICATIONS__: JSON.stringify(
+      mode !== 'github-pages' &&
+        loadEnv(mode, process.cwd(), 'VITE_NOTIFICATIONS_')
+          .VITE_NOTIFICATIONS_ENABLED === 'true',
+    ),
     __HU_SUPABASE_CONFIG__: JSON.stringify(
       readSupabaseConfig(
         loadEnv(mode, process.cwd(), 'VITE_SUPABASE_'),

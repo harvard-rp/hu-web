@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Outlet } from 'react-router';
 
 import { SkipLink } from '@/components/common/skip-link';
@@ -7,8 +8,10 @@ import { ThemeSwitcher } from '@/features/theme/theme-switcher';
 
 export function PublicLayout({
   showDemoIndicator = true,
+  headerActions,
 }: {
   showDemoIndicator?: boolean;
+  headerActions?: ReactNode;
 }) {
   return (
     <div className="public-layout">
@@ -20,6 +23,7 @@ export function PublicLayout({
             {showDemoIndicator && (
               <span className="demo-indicator">Mode démonstration</span>
             )}
+            {headerActions}
             <ThemeSwitcher />
           </div>
         </div>

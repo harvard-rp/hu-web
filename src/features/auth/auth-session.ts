@@ -47,7 +47,9 @@ type Resolution = 'read' | 'bootstrap';
 type Dependencies = {
   service: () => AuthService | Promise<AuthService>;
   api: Pick<ApiClient, 'me' | 'bootstrap'> &
-    Partial<Pick<ApiClient, 'characters' | 'staff' | 'reopen'>>;
+    Partial<
+      Pick<ApiClient, 'characters' | 'staff' | 'reopen' | 'notifications'>
+    >;
   callback: OAuthCallback;
   redirectTo: string;
 };
@@ -430,6 +432,25 @@ export function createAuthController(
       if (pending || signingOut) return;
       if (session) void resolve(session, resolution);
       else if (retryRestore) void restore();
+    },
+    notificationRequest<T>(
+      owner: AccountScope,
+      operation: (
+        client: ApiClient['notifications'],
+        token: string,
+        signal: AbortSignal,
+      ) => Promise<T>,
+      caller: AbortSignal,
+    ) {
+      const client = dependencies?.api.notifications;
+      return authenticated(
+        owner,
+        (token, signal) => {
+          if (!client) throw new ApiError('unavailable');
+          return operation(client, token, signal);
+        },
+        caller,
+      );
     },
     characterRequest<T>(
       owner: AccountScope,

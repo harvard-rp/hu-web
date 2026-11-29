@@ -9,6 +9,9 @@ import { noAuth, type AuthController } from '@/features/auth/auth-session';
 import { useAuth } from '@/features/auth/use-auth';
 import { DemoProvider } from '@/features/demo/demo-state';
 import { ThemeProvider } from '@/features/theme/theme-provider';
+import { NotificationInbox } from '@/features/notifications/notification-inbox';
+import { NotificationBell } from '@/features/notifications/notification-views';
+import { NotificationCenter } from '@/routes/notifications-page';
 import { HomePage } from '@/routes/home-page';
 import { LoginPage } from '@/routes/login-page';
 import {
@@ -27,6 +30,7 @@ const titles = new Map([
   ['/login', 'Connexion'],
   ['/auth/callback', 'Connexion à Discord'],
   ['/account', 'Espace personnel'],
+  ['/account/notifications', 'Notifications'],
   ...campusDestinations.map(({ path, label }): [string, string] => [
     path,
     label,
@@ -50,6 +54,43 @@ function ProtectedAccount({
       staffReviewsEnabled={staffReviewsEnabled}
       reopeningEnabled={reopeningEnabled}
     />
+  ) : (
+    <PersonalSpacePage controller={controller} />
+  );
+}
+
+function AccountLayout({
+  controller,
+  charactersEnabled,
+}: {
+  controller: AuthController;
+  charactersEnabled: boolean;
+}) {
+  const state = useAuth(controller);
+  if (state.kind !== 'ready') return <PublicLayout showDemoIndicator={false} />;
+  return (
+    <NotificationInbox
+      key={state.scope.id}
+      controller={controller}
+      scope={state.scope}
+      charactersEnabled={charactersEnabled}
+    >
+      <PublicLayout
+        showDemoIndicator={false}
+        headerActions={<NotificationBell />}
+      />
+    </NotificationInbox>
+  );
+}
+
+function ProtectedNotifications({
+  controller,
+}: {
+  controller: AuthController;
+}) {
+  const state = useAuth(controller);
+  return state.kind === 'ready' ? (
+    <NotificationCenter />
   ) : (
     <PersonalSpacePage controller={controller} />
   );
@@ -98,11 +139,13 @@ export function App({
   charactersEnabled = false,
   staffReviewsEnabled = false,
   reopeningEnabled = false,
+  notificationsEnabled = false,
 }: {
   auth?: AuthController;
   charactersEnabled?: boolean;
   staffReviewsEnabled?: boolean;
   reopeningEnabled?: boolean;
+  notificationsEnabled?: boolean;
 }) {
   const authEnabled = !['disabled', 'invalid-config'].includes(
     auth.getSnapshot().kind,
@@ -133,6 +176,25 @@ export function App({
                 path="auth/callback"
                 element={<AuthCallbackPage controller={auth} />}
               />
+            </Route>
+            <Route
+              element={
+                notificationsEnabled && authEnabled ? (
+                  <AccountLayout
+                    controller={auth}
+                    charactersEnabled={charactersEnabled}
+                  />
+                ) : (
+                  <PublicLayout showDemoIndicator={!authEnabled} />
+                )
+              }
+            >
+              {notificationsEnabled && authEnabled && (
+                <Route
+                  path="account/notifications"
+                  element={<ProtectedNotifications controller={auth} />}
+                />
+              )}
               <Route
                 path={charactersEnabled ? 'account/*' : 'account'}
                 element={
