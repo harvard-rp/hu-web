@@ -16,6 +16,7 @@ export const notificationKind = z.enum([
 const notification = z.strictObject({
   id: notificationId,
   kind: notificationKind,
+  audience: z.enum(['player', 'staff_review', 'staff_reopen']),
   characterId: z.uuid(),
   houseId: z.uuid().nullable(),
   createdAt: timestamp,

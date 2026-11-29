@@ -62,9 +62,13 @@ function ProtectedAccount({
 function AccountLayout({
   controller,
   charactersEnabled,
+  staffReviewsEnabled,
+  reopeningEnabled,
 }: {
   controller: AuthController;
   charactersEnabled: boolean;
+  staffReviewsEnabled: boolean;
+  reopeningEnabled: boolean;
 }) {
   const state = useAuth(controller);
   if (state.kind !== 'ready') return <PublicLayout showDemoIndicator={false} />;
@@ -73,7 +77,11 @@ function AccountLayout({
       key={state.scope.id}
       controller={controller}
       scope={state.scope}
-      charactersEnabled={charactersEnabled}
+      destinations={{
+        player: charactersEnabled,
+        staff_review: charactersEnabled && staffReviewsEnabled,
+        staff_reopen: charactersEnabled && reopeningEnabled,
+      }}
     >
       <PublicLayout
         showDemoIndicator={false}
@@ -183,6 +191,8 @@ export function App({
                   <AccountLayout
                     controller={auth}
                     charactersEnabled={charactersEnabled}
+                    staffReviewsEnabled={staffReviewsEnabled}
+                    reopeningEnabled={reopeningEnabled}
                   />
                 ) : (
                   <PublicLayout showDemoIndicator={!authEnabled} />

@@ -19,3 +19,15 @@ Set `VITE_NOTIFICATIONS_ENABLED=true` in an authenticated standard build after t
 Staging read-only mode allows listing and count but can reject a read receipt with 503. A denied or failed write leaves the row unchanged. Users can refresh or retry manually. The API controls ownership and access. The frontend neither sends Discord messages nor uses Realtime.
 
 The automated frontend tests use simulated Auth and API responses. Check both builds, then verify with a separately authorized staging session when the backend rollout is available.
+
+## Staff alerts and API v2
+
+The campus uses the v2 notification API. The `audience` field determines the displayed category and destination.
+
+| Audience       | Destination when enabled                 |
+| -------------- | ---------------------------------------- |
+| `player`       | `/account/characters/:characterId`       |
+| `staff_review` | `/account/staff/characters/:characterId` |
+| `staff_reopen` | `/account/reopening/:characterId`        |
+
+The bell, previews, pagination, unread count and read receipts share the same API scope. Existing character, review and reopening feature flags control their respective links. Each destination continues to enforce its own access checks and can report that an already processed item is unavailable. Deploy the compatible SQL and API before this web build. The earlier frontend remains usable on v1.

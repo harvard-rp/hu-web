@@ -12,6 +12,7 @@ import type {
   AuthController,
 } from '@/features/auth/auth-session';
 import type { ApiClient } from '@/lib/services/api-client';
+import type { Notification } from '@/lib/services/notification-contract';
 import { ApiError } from '@/lib/services/api-error';
 
 const pollInterval = 60_000;
@@ -26,7 +27,7 @@ type ReadState =
 type Inbox = {
   count: Count;
   reads: ReadonlyMap<string, ReadState>;
-  charactersEnabled: boolean;
+  destinations: Record<Notification['audience'], boolean>;
   load: (
     signal: AbortSignal,
     limit: number,
@@ -47,12 +48,12 @@ export function useNotificationInbox() {
 export function NotificationInbox({
   controller,
   scope,
-  charactersEnabled,
+  destinations,
   children,
 }: {
   controller: AuthController;
   scope: AccountScope;
-  charactersEnabled: boolean;
+  destinations: Record<Notification['audience'], boolean>;
   children: ReactNode;
 }) {
   const [count, setCount] = useState<Count>({ kind: 'loading' });
@@ -177,7 +178,7 @@ export function NotificationInbox({
       value={{
         count,
         reads,
-        charactersEnabled,
+        destinations,
         load,
         refreshCount: () => void refresh(),
         markRead,
